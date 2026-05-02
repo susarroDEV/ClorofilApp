@@ -1,0 +1,691 @@
+---
+import type { Plant } from "../types/plant";
+
+interface Props {
+  plants: Plant[];
+}
+
+const { plants } = Astro.props;
+
+const SESSION_SIZE = 20;
+---
+
+<div class="practice-wrapper">
+  <div id="practice-screen">
+    <div class="plant-practice">
+      <div class="progress-row">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="progress-label" id="progress-label">1 / {SESSION_SIZE}</span>
+      </div>
+
+      <div class="practice-card" id="practice-card">
+        <div class="images-area" id="images-area"></div>
+
+        <div class="guess-area">
+          <div class="input-wrapper">
+            <input
+              id="guess-input"
+              type="text"
+              placeholder="Helianthus annuus"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <button id="check-btn" aria-label="Comprobar">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+          <div class="feedback-row">
+            <p id="feedback" class="feedback" aria-live="polite"></p>
+            <button id="next-btn" class="next-btn hidden">Siguiente →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="results-screen" class="hidden">
+    <div class="results-card">
+      <h2 class="results-title">Resultado</h2>
+      <div class="score-ring-wrap">
+        <svg class="score-ring" viewBox="0 0 80 80">
+          <circle class="ring-bg" cx="40" cy="40" r="32"/>
+          <circle class="ring-fill" id="ring-fill" cx="40" cy="40" r="32"
+            stroke-dasharray="201" stroke-dashoffset="201"/>
+        </svg>
+        <span class="score-number" id="score-number">0</span>
+      </div>
+      <p class="score-sub" id="score-sub"></p>
+
+      <div id="mistakes-section" class="mistakes-section">
+        <div class="mistakes-scroll">
+          <table class="mistakes-table">
+            <thead>
+              <tr>
+                <th>Correcto</th>
+                <th>Tu respuesta</th>
+              </tr>
+            </thead>
+            <tbody id="mistakes-list"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <button id="retry-btn" class="retry-btn">Practicar de nuevo</button>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ plants, SESSION_SIZE }}>
+  const practiceScreen = document.getElementById('practice-screen');
+  const resultsScreen = document.getElementById('results-screen');
+  const card = document.getElementById('practice-card');
+  const imagesArea = document.getElementById('images-area');
+  const input = document.getElementById('guess-input');
+  const checkBtn = document.getElementById('check-btn');
+  const feedbackEl = document.getElementById('feedback');
+  const nextBtn = document.getElementById('next-btn');
+  const progressFill = document.getElementById('progress-fill');
+  const progressLabel = document.getElementById('progress-label');
+
+  const colsMap = { 1: 1, 2: 2, 3: 2, 4: 2, 5: 3 };
+
+  let session = [];
+  let sessionIdx = 0;
+  let correctCount = 0;
+  let mistakes = [];
+  let answered = false;
+
+  function fmt(name) {
+    return name.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
+  function normalize(str) {
+    return str.trim().toLowerCase().replace(/\s+/g, '_');
+  }
+
+  function generateSession() {
+    const indices = plants.map((_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    return indices.slice(0, SESSION_SIZE);
+  }
+
+  function updateProgress() {
+    const pct = (sessionIdx / SESSION_SIZE) * 100;
+    progressFill.style.width = `${pct}%`;
+    progressLabel.textContent = `${sessionIdx + 1} / ${SESSION_SIZE}`;
+  }
+
+  function showSlide(plantIdx) {
+    const plant = plants[plantIdx];
+    const cols = colsMap[plant.photos_count] ?? 1;
+    imagesArea.innerHTML = `<ul style="--cols:${cols}">${
+      Array.from({ length: plant.photos_count }, (_, i) =>
+        `<li><img src="/plants/${plant.scientific_name}_${i + 1}.avif" alt="" loading="eager" decoding="async" /></li>`
+      ).join('')
+    }</ul>`;
+  }
+
+  function advance() {
+    card.classList.add('slide-out');
+    setTimeout(() => {
+      sessionIdx++;
+      if (sessionIdx >= SESSION_SIZE) {
+        showResults();
+        return;
+      }
+      showSlide(session[sessionIdx]);
+      input.value = '';
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'feedback';
+      input.className = '';
+      nextBtn.classList.add('hidden');
+      input.disabled = false;
+      checkBtn.disabled = false;
+      answered = false;
+      updateProgress();
+      card.classList.remove('slide-out');
+      card.classList.add('slide-in');
+      setTimeout(() => {
+        card.classList.remove('slide-in');
+        input.focus();
+      }, 320);
+    }, 240);
+  }
+
+  function check() {
+    if (answered) return;
+    const answer = normalize(input.value);
+    if (!answer) {
+      input.classList.remove('shake');
+      void input.offsetWidth;
+      input.classList.add('shake');
+      return;
+    }
+    answered = true;
+    input.disabled = true;
+    checkBtn.disabled = true;
+
+    const plant = plants[session[sessionIdx]];
+    const correct = plant.scientific_name;
+
+    if (answer === correct) {
+      correctCount++;
+      feedbackEl.textContent = '¡Correcto!';
+      feedbackEl.className = 'feedback correct';
+      input.classList.add('input-correct');
+      setTimeout(advance, 1100);
+    } else {
+      mistakes.push({ name: correct, userAnswer: input.value.trim() });
+      feedbackEl.innerHTML = `Incorrecto &mdash; <em>${fmt(correct)}</em>`;
+      feedbackEl.className = 'feedback incorrect';
+      input.classList.remove('shake');
+      void input.offsetWidth;
+      input.classList.add('input-incorrect', 'shake');
+      nextBtn.classList.remove('hidden');
+    }
+  }
+
+  function showResults() {
+    practiceScreen.classList.add('hidden');
+    resultsScreen.classList.remove('hidden');
+
+    document.getElementById('score-number').textContent = `${correctCount}/${SESSION_SIZE}`;
+
+    const pct = correctCount / SESSION_SIZE;
+    const sub = pct === 1 ? '¡Perfecto! Sin errores.' :
+                pct >= .8 ? '¡Muy bien!' :
+                pct >= .5 ? 'Bien, sigue practicando.' :
+                            'Hay que repasar más.';
+    document.getElementById('score-sub').textContent = sub;
+
+    const ringFill = document.getElementById('ring-fill');
+    const circumference = 2 * Math.PI * 32;
+    const color = pct >= .5 ? '#4a824d' : '#c0392b';
+    ringFill.style.stroke = color;
+    setTimeout(() => {
+      ringFill.style.strokeDashoffset = circumference * (1 - pct);
+    }, 80);
+
+    const mistakesSection = document.getElementById('mistakes-section');
+    const mistakesList = document.getElementById('mistakes-list');
+
+    if (mistakes.length === 0) {
+      mistakesSection.classList.add('hidden');
+    } else {
+      const seen = new Map();
+      for (const m of mistakes) {
+        if (!seen.has(m.name)) seen.set(m.name, m.userAnswer);
+      }
+      mistakesList.innerHTML = [...seen.entries()].map(([name, userAns]) => `
+        <tr>
+          <td class="mistake-correct">${fmt(name)}</td>
+          <td class="mistake-user"><em>${userAns || '—'}</em></td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function startSession() {
+    session = generateSession();
+    sessionIdx = 0;
+    correctCount = 0;
+    mistakes = [];
+    answered = false;
+    showSlide(session[0]);
+    updateProgress();
+    input.value = '';
+    feedbackEl.textContent = '';
+    feedbackEl.className = 'feedback';
+    input.className = '';
+    nextBtn.classList.add('hidden');
+    input.disabled = false;
+    checkBtn.disabled = false;
+    card.classList.remove('slide-out', 'slide-in');
+    resultsScreen.classList.add('hidden');
+    practiceScreen.classList.remove('hidden');
+    input.focus();
+  }
+
+  checkBtn.addEventListener('click', check);
+  nextBtn.addEventListener('click', advance);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  document.getElementById('retry-btn').addEventListener('click', startSession);
+
+  startSession();
+</script>
+
+<style>
+  .practice-wrapper {
+    width: min(90vw, 660px);
+  }
+
+  .plant-practice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .progress-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    width: 100%;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 5px;
+    background-color: var(--color-border);
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background-color: var(--color-primary);
+    border-radius: 9999px;
+    transition: width 0.45s ease;
+  }
+
+  .progress-label {
+    font-size: 0.78rem;
+    color: var(--color-muted-foreground);
+    align-self: flex-end;
+  }
+
+  .practice-card {
+    width: 100%;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-sizing: border-box;
+  }
+
+  @keyframes slideOut {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(-48px); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(48px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .practice-card.slide-out { animation: slideOut 0.24s ease forwards; }
+  .practice-card.slide-in { animation: slideIn 0.32s ease forwards; }
+
+  .images-area :global(ul) {
+    --gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+  }
+
+  .images-area :global(li) {
+    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
+  .images-area :global(li img) {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+    border-radius: 0.5rem;
+  }
+
+  .guess-area {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    width: 100%;
+  }
+
+  .input-wrapper {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: var(--color-muted);
+    border: 1.5px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.35rem 0.35rem 0.35rem 1.1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-wrapper:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 18%, transparent);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-foreground);
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-style: italic;
+    outline: none;
+  }
+
+  input::placeholder { color: var(--color-muted-foreground); opacity: 0.55; }
+  input:disabled { opacity: 0.7; cursor: default; }
+  input.input-correct { color: var(--color-primary); font-weight: 600; }
+  input.input-incorrect { color: #c0392b; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  input.shake { animation: shake 0.35s ease; }
+
+  #check-btn {
+    flex-shrink: 0;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    border: none;
+    background-color: var(--color-primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  #check-btn:hover:not(:disabled) { background-color: var(--color-foreground); transform: scale(1.08); }
+  #check-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .feedback-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 1.5rem;
+    padding: 0 0.25rem;
+  }
+
+  .feedback {
+    flex: 1;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.75); opacity: 0; }
+    65% { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .feedback.correct, .feedback.incorrect { animation: popIn 0.28s ease forwards; }
+  .feedback.correct { color: var(--color-primary); }
+  .feedback.incorrect { color: #c0392b; }
+  .feedback.incorrect em { font-style: italic; }
+
+  .next-btn {
+    flex-shrink: 0;
+    padding: 0.3rem 0.85rem;
+    border: 1.5px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-card);
+    color: var(--color-foreground);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+
+  .next-btn:hover { background: var(--color-secondary); border-color: var(--color-primary); }
+  .next-btn.hidden { display: none; }
+
+  #results-screen.hidden { display: none; }
+
+  .results-card {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    animation: popIn 0.35s ease forwards;
+  }
+
+  .results-title {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-foreground);
+  }
+
+  .score-ring-wrap {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .ring-bg {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 7;
+  }
+
+  .ring-fill {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 201;
+    stroke-dashoffset: 201;
+    transition: stroke-dashoffset 0.8s ease, stroke 0.3s;
+  }
+
+  .score-number {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-foreground);
+    z-index: 1;
+  }
+
+  .score-sub {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--color-muted-foreground);
+    font-weight: 500;
+  }
+
+  .mistakes-section {
+    width: 100%;
+  }
+
+  .mistakes-section.hidden { display: none; }
+
+  .mistakes-scroll {
+    width: 100%;
+    max-height: 270px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+  }
+
+  .mistakes-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .mistakes-table thead tr {
+    background-color: var(--color-muted);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .mistakes-table th {
+    padding: 0.55rem 1rem;
+    text-align: left;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted-foreground);
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  .mistakes-table th:first-child,
+  .mistake-correct {
+    border-right: 1px solid var(--color-border);
+  }
+
+  .mistakes-table tbody tr + tr td {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .mistake-correct,
+  .mistake-user {
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
+    word-break: break-word;
+    vertical-align: middle;
+  }
+
+  .mistake-correct {
+    font-weight: 700;
+    font-style: italic;
+    color: var(--color-foreground);
+  }
+
+  .mistake-user {
+    color: var(--color-muted-foreground);
+  }
+
+  .mistake-user em {
+    color: #c0392b;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .retry-btn {
+    padding: 0.6rem 1.75rem;
+    background-color: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .retry-btn:hover { background-color: var(--color-foreground); transform: scale(1.04); }
+
+  @media (max-width: 480px) {
+    .practice-wrapper {
+      width: 100%;
+    }
+
+    .practice-card {
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      gap: 0.75rem;
+    }
+
+    .input-wrapper {
+      padding: 0.3rem 0.3rem 0.3rem 0.85rem;
+    }
+
+    input {
+      font-size: 16px;
+    }
+
+    .feedback-row {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .next-btn {
+      width: 100%;
+      text-align: center;
+      justify-content: center;
+    }
+
+    .results-card {
+      padding: 1.5rem 1rem;
+      gap: 1rem;
+    }
+
+    .results-title {
+      font-size: 1.2rem;
+    }
+
+    .score-ring-wrap {
+      width: 80px;
+      height: 80px;
+    }
+
+    .score-number {
+      font-size: 1rem;
+    }
+
+    .mistakes-table th,
+    .mistake-correct,
+    .mistake-user {
+      padding: 0.5rem 0.6rem;
+      font-size: 0.82rem;
+    }
+
+    .mistakes-scroll {
+      max-height: 220px;
+    }
+
+    .retry-btn {
+      width: 100%;
+      padding: 0.75rem 1rem;
+    }
+  }
+</style>

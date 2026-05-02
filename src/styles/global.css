@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+.kanit-font {
+  font-family: "Kanit", sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+:root {
+  --color-background: oklch(0.97 0.01 85);
+  --color-foreground: #405842;
+  --color-card: oklch(0.99 0.005 85);
+  --color-primary: #4a824d;
+  --color-secondary: #c1d7c2;
+  --color-muted: oklch(0.94 0.015 85);
+  --color-muted-foreground: oklch(0.5 0.03 145);
+  --color-accent: #baffbe;
+  --color-border: oklch(0.88 0.03 145);
+  --color-error: oklch(0.577 0.245 27);
+  --color-r: oklch(90.024% 0.03285 85.469);
+}
+
+html::-webkit-scrollbar {
+  width: 6px;
+}
+
+html::-webkit-scrollbar-thumb {
+  background-color: var(--color-primary);
+  border-radius: 0.35rem;
+}
+
+html::-webkit-scrollbar-track {
+  background-color: var(--color-accent);
+}
+
+html::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-quinary);
+}
+
+html::-webkit-scrollbar-corner {
+  background-color: #003737;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-quinary) #003737;
+  }
+}
+
+html {
+  background: #ddd;
+  background-attachment: fixed;
+  background-position: center;
+  background-size: cover;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 90dvh;
+  overflow-x: hidden;
+  font-family: "ITC Avant Garde Pro";
+  font-display: swap;
+}
+
+#main-header {
+  min-height: 86px;
+  will-change: transform, background;
+}
+
+@media (width < 768px) {
+  #main-header {
+    min-height: 70px;
+  }
+
+  body {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  button,
+  a,
+  input[type="submit"],
+  input[type="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  * {
+    box-sizing: border-box;
+  }
+
+  section {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+* {
+  max-width: 100%;
+}
+
+::selection {
+  background-color: rgba(var(--color-secondary-rgb-value), 0.9);
+  color: var(--color-quinary);
+}
+
+::-moz-selection {
+  background-color: rgba(var(--color-secondary-rgb-value), 0.9);
+  color: var(--color-quinary);
+}

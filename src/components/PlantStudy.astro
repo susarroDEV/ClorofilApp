@@ -1,0 +1,241 @@
+---
+import Image from "astro/components/Image.astro";
+import type { Plant } from "../types/plant";
+import ArrowLeft from "./icons/ArrowLeft.astro";
+import ArrowRight from "./icons/ArrowRight.astro";
+
+interface Props {
+  plants: Plant[];
+}
+
+const { plants } = Astro.props;
+
+const PRERENDER_COUNT = 10;
+const colsMap: Record<number, number> = { 1: 1, 2: 2, 3: 2, 4: 2, 5: 3 };
+const prerendered = plants.slice(0, PRERENDER_COUNT);
+---
+
+<div class="plant-study">
+  <button class="nav-btn" data-action="prev">
+    <ArrowLeft />
+  </button>
+  <section>
+    <div class="front" id="study-front">
+      {prerendered.map((plant, i) => {
+        const cols = colsMap[plant.photos_count] ?? 1;
+        return (
+          <ul
+            data-slide={i}
+            style={`--cols:${cols}`}
+            class:list={['plant-slide', { hidden: i !== 0 }]}
+          >
+            {Array.from({ length: plant.photos_count }, (_, j) => (
+              <li>
+                <Image
+                  src={`/plants/${plant.scientific_name}_${j + 1}.avif`}
+                  alt=""
+                  width={400}
+                  height={400}
+                />
+              </li>
+            ))}
+          </ul>
+        );
+      })}
+    </div>
+    <div class="back">
+      <h1>Nombre científico:</h1>
+      <p class="back-name" id="study-back-name">
+        {plants[0].scientific_name.split('_').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+      </p>
+    </div>
+  </section>
+  <button class="nav-btn" data-action="next">
+    <ArrowRight />
+  </button>
+</div>
+
+<script is:inline define:vars={{ plants, PRERENDER_COUNT }}>
+  const colsMap = { 1: 1, 2: 2, 3: 2, 4: 2, 5: 3 };
+  const front = document.getElementById('study-front');
+  const backName = document.getElementById('study-back-name');
+  const section = document.querySelector('.plant-study section');
+  let index = 0;
+
+  function fmt(name) {
+    return name.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
+  function show(newIndex) {
+    const next = ((newIndex % plants.length) + plants.length) % plants.length;
+    section.classList.remove('flipped');
+
+    if (index < PRERENDER_COUNT) {
+      front.querySelector(`[data-slide="${index}"]`).classList.add('hidden');
+    } else {
+      front.innerHTML = '';
+    }
+
+    index = next;
+
+    if (index < PRERENDER_COUNT) {
+      front.querySelector(`[data-slide="${index}"]`).classList.remove('hidden');
+    } else {
+      const plant = plants[index];
+      const cols = colsMap[plant.photos_count] ?? 1;
+      front.innerHTML = `<ul style="--cols:${cols}">${
+        Array.from({ length: plant.photos_count }, (_, j) =>
+          `<li><img src="/plants/${plant.scientific_name}_${j + 1}.avif" alt="" loading="eager" decoding="async" /></li>`
+        ).join('')
+      }</ul>`;
+    }
+
+    backName.textContent = fmt(plants[index].scientific_name);
+  }
+
+  section.addEventListener('click', () => section.classList.toggle('flipped'));
+
+  document.querySelector('[data-action="prev"]').addEventListener('click', (e) => {
+    e.stopPropagation();
+    show(index - 1);
+  });
+  document.querySelector('[data-action="next"]').addEventListener('click', (e) => {
+    e.stopPropagation();
+    show(index + 1);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+</script>
+
+<style>
+  .plant-study {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    width: min(calc(90vw + 6rem), 800px);
+    perspective: 1200px;
+  }
+
+  section {
+    background-color: var(--color-border);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    width: min(90vw, 700px);
+    padding: 0.5rem;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+    position: relative;
+  }
+
+  section.flipped {
+    transform: rotateY(-180deg);
+  }
+
+  .front,
+  .back {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-border);
+    border-radius: 0.5rem;
+  }
+
+  .back h1 {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    color: var(--color-muted-foreground);
+    margin: 0;
+  }
+
+  .back-name {
+    font-style: italic;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    font-weight: 600;
+    text-align: center;
+    color: var(--color-foreground);
+    margin: 0;
+  }
+
+  .nav-btn {
+    background: var(--color-muted-foreground);
+    border: none;
+    border-radius: 50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .nav-btn:hover {
+    background: var(--color-primary);
+  }
+
+  #study-front :global(.plant-slide.hidden) { display: none; }
+
+  #study-front :global(ul) {
+    --gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+  }
+
+  #study-front :global(li) {
+    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
+  #study-front :global(li img) {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+    border-radius: 0.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .plant-study {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      gap: 0.75rem;
+    }
+
+    section {
+      width: 100%;
+      order: 1;
+    }
+
+    .nav-btn[data-action="prev"] { order: 2; }
+    .nav-btn[data-action="next"] { order: 3; }
+
+    .nav-btn {
+      width: 3rem;
+      height: 3rem;
+    }
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+import PlantIcon from "../components/icons/PlantIcon.astro";
+---
+
+<header>
+  <h1>
+    <a href="/">
+      <PlantIcon />
+      <strong>
+        ClorofilApp
+      </strong>
+    </a>
+  </h1>
+  <nav>
+    <ul>
+      <li>
+        <a href="/study">Estudiar</a>
+      </li>
+      <li>
+        <a href="/practice">Practicar</a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  header {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--color-muted);
+    padding: 0.65rem 2.25rem;
+    border-bottom: 2px solid var(--color-primary);
+  }
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    color: var(--color-foreground);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  h1 strong {
+    color: var(--color-primary);
+  }
+
+  nav ul {
+    display: flex;
+    gap: 1rem;
+  }
+
+  nav li {
+    color: var(--color-primary);
+    font-weight: 500;
+    position: relative;
+    font-size: 1.1rem;
+  }
+
+  nav li::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    right: 50%;
+    height: 2px;
+    background-color: var(--color-foreground);
+    transition: 
+      color 0.3s ease-in-out, 
+      left 0.15s ease-in-out, 
+      right 0.15s ease-in-out;
+  }
+
+  nav li:hover {
+    color: var(--color-foreground);
+  }
+
+  nav li:hover::after {
+    left: 0;
+    right: 0;
+  }
+
+  @media (max-width: 600px) {
+    header {
+      padding: 0.6rem 1rem;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+    }
+
+    nav li {
+      font-size: 0.95rem;
+    }
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import PlantPractice from '../components/PlantPractice.astro'
+import { plants } from '../data/plants'
+import Layout from '../layouts/MainLayout.astro'
+import Header from '../sections/Header.astro'
+
+---
+
+<Layout>
+  <Header />
+  <main>
+    <PlantPractice plants={plants} />
+  </main>
+</Layout>
+
+<style>
+  main {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    background-color: var(--color-muted);
+    padding: 2rem 1.5rem;
+  }
+
+  @media (max-width: 480px) {
+    main {
+      padding: 1rem;
+      place-content: start center;
+    }
+  }
+</style>

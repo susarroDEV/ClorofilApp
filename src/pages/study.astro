@@ -1,0 +1,35 @@
+---
+import PlantStudy from '../components/PlantStudy.astro'
+import { plants } from '../data/plants'
+import Layout from '../layouts/MainLayout.astro'
+import Header from '../sections/Header.astro'
+
+const shuffledPlants = plants.toSorted(() => Math.random() - 0.5)
+---
+
+<Layout>
+  <Header />
+  <main>
+    <PlantStudy
+      plants={shuffledPlants}
+    />
+  </main>
+</Layout>
+
+
+<style>
+  main {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    background-color: var(--color-muted);
+    padding: 2rem 1.5rem;
+  }
+
+  @media (max-width: 600px) {
+    main {
+      padding: 1rem;
+      place-content: start center;
+    }
+  }
+</style>
