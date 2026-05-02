@@ -1,43 +1,119 @@
-# Astro Starter Kit: Minimal
+<a name="readme-top"></a>
 
-```sh
-pnpm create astro@latest -- --template minimal
-```
+<div align="center" style="margin-top: 20px; margin-bottom: 20px;">
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+# 🌿 ClorofilApp 🌿
 
-## 🚀 Project Structure
+<a href="https://clorofilapp.susarro.dev">
+  <img width="120px" src="public/favicon.svg" alt="ClorofilApp Logo" />
+</a>
 
-Inside of your Astro project, you'll see the following folders and files:
+</div>
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+<div align="center">
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+[![GitHub Repo stars](https://img.shields.io/github/stars/susarrodev/ClorofilApp?style=social)](https://github.com/susarrodev/ClorofilApp)
+[![GitHub Forks](https://img.shields.io/github/forks/susarrodev/ClorofilApp?style=social)](https://github.com/susarrodev/ClorofilApp/network/members)
+[![GitHub Issues](https://img.shields.io/github/issues/susarrodev/ClorofilApp?style=social)](https://github.com/susarrodev/ClorofilApp/issues)
+[![Live Site](https://img.shields.io/badge/Live%20Site-clorofilapp.susarro.dev-4a824d?style=flat&logo=astro)](https://clorofilapp.susarro.dev)
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+</div>
 
-Any static assets, like images, can be placed in the `public/` directory.
+🌱 **ClorofilApp is an educational web app for studying and practicing botanical identification.** 🔬 It helps you memorize the scientific names of plants through a photo gallery, flip-card study sessions, and a quiz-based practice mode.
 
-## 🧞 Commands
+✨ Built by **susarroDEV** with **Astro** — a fast, lightweight static site with 131 species covering algae, fungi, lichens, ferns, conifers, and flowering plants. ✨
 
-All commands are run from the root of the project, from a terminal:
+<details>
+<summary>📜 Table of Contents</summary>
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+- [🌿 ClorofilApp 🌿](#-clorofilapp-)
+  - [🚀 Features](#-features)
+  - [📖 Getting Started](#-getting-started)
+    - [⚙️ Prerequisites](#️-prerequisites)
+    - [🔧 Installation](#-installation)
+  - [🤝 Contributing](#-contributing)
+  - [🛠️ Stack](#️-stack)
+  - [📬 Contact](#-contact)
 
-## 👀 Want to learn more?
+</details>
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## 🚀 Features
+
+- 🖼️ **Gallery** — Browse all 131 species in a responsive grid with a multi-photo viewer per plant.
+- 🃏 **Study mode** — Flip cards with a 3D animation revealing the scientific name. Navigate with arrow keys or buttons.
+- 🧪 **Practice mode** — Random 20-plant quiz sessions where you type the scientific name, get instant feedback, and review your mistakes.
+- ⚡ **Performance** — AVIF images, lazy loading, and static site generation for near-instant load times.
+- 📱 **Responsive** — Mobile-first design that works seamlessly on any screen size.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## 📖 Getting Started
+
+### ⚙️ Prerequisites
+
+- Node.js >= 22.12.0
+- PNPM (recommended)
+
+  ```sh
+  npm install -g pnpm
+  ```
+
+### 🔧 Installation
+
+1. Clone the repository
+
+   ```sh
+   git clone https://github.com/susarrodev/ClorofilApp.git
+   ```
+
+2. Install dependencies
+
+   ```sh
+   pnpm install
+   ```
+
+3. Start the development server
+
+   ```sh
+   pnpm dev
+   ```
+
+   The app will be available at `http://localhost:4321`.
+
+4. Build for production
+
+   ```sh
+   pnpm build
+   ```
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## 🤝 Contributing
+
+Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contribution you make is **greatly appreciated**! 💖
+
+Here's a quick guide:
+
+1. [_Fork_](https://github.com/susarrodev/ClorofilApp/fork) the project
+2. Clone your fork (`git clone <fork URL>`)
+3. Add the original repo as upstream (`git remote add upstream <original repo URL>`)
+4. Create your feature branch (`git switch -c feature/AmazingFeature`)
+5. Commit your changes (`git commit -m 'Add: some AmazingFeature'`)
+6. Push to the branch (`git push origin feature/AmazingFeature`)
+7. Open a [_pull request_](https://github.com/susarrodev/ClorofilApp/pulls)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## 🛠️ Stack
+
+- [![Astro](https://img.shields.io/badge/Astro-fff?style=for-the-badge&logo=astro&logoColor=bd303a&color=352563)](https://astro.build/)
+- [![TypeScript](https://img.shields.io/badge/Typescript-007ACC?style=for-the-badge&logo=typescript&logoColor=white&color=blue)](https://www.typescriptlang.org/)
+- [![Tailwind CSS](https://img.shields.io/badge/Tailwind-ffffff?style=for-the-badge&logo=tailwindcss&logoColor=38bdf8)](https://tailwindcss.com/)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## 📬 Contact
+
+Questions or suggestions? Feel free to reach out to [susarroDEV](https://susarro.dev). 💌
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
